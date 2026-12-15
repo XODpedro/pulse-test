@@ -77,6 +77,7 @@
       "allowToChangeInstallationDirectory": true,
       "artifactName": "PulseTest-${version}-setup.exe"
     },
+    "afterPack": "build/adhoc-sign.js",
     "mac": {
       "target": [
         {

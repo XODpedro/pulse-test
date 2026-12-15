@@ -43,7 +43,7 @@ function osName() {
     const v = (os.version?.() || 'Windows').replace(/Windows 10/, build >= 22000 ? 'Windows 11' : 'Windows 10');
     return `${v} (build ${build})`;
   }
-  if (p === 'darwin') return `macOS ${os.release()}`;
+  if (p === 'darwin') return `macOS ${process.getSystemVersion?.() || os.release()}`; // os.release() is the Darwin kernel version
   try {
     const rel = fs.readFileSync('/etc/os-release', 'utf8').match(/PRETTY_NAME="?([^"\n]+)/)?.[1];
     if (rel) return rel;

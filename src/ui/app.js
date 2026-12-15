@@ -154,7 +154,7 @@
       `${T.m.down}: ${fmtMb(sp.down)} Mb/s   ${T.m.up}: ${fmtMb(sp.up)} Mb/s`,
       `${T.m.ping}: ${fmtMs(r.internet?.avg)} ms   ${T.m.jitter}: ${fmtMs(r.internet?.jitter)} ms   loss: ${Math.round(r.internet?.loss ?? 0)}%`,
       `${T.m.router}: ${fmtMs(r.router?.avg)} ms (jitter ${fmtMs(r.router?.jitter)} ms, loss ${Math.round(r.router?.loss ?? 0)}%)`,
-      L ? `Wi-Fi: ${L.ssid} · ${L.rssi} dBm (${L.signalPct}%) · ch ${L.channel} · ${L.band} GHz · ${L.radio || ''} · ${L.rxRate || '?'} Mbps` : `${T.m.cable}`,
+      L ? `Wi-Fi: ${L.ssid || '—'} · ${L.rssi} dBm (${L.signalPct}%) · ch ${L.channel} · ${L.band} GHz · ${L.radio || ''} · ${L.rxRate || '?'} Mbps` : `${T.m.cable}`,
       `${T.m.dns}: ${fmtMs(r.dns?.system)} ms (1.1.1.1: ${fmtMs(r.dns?.cloudflare)} ms)`,
       `Loaded latency: ${fmtMs(sp.loadedLatency)} ms`,
       '',

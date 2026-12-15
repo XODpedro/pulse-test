@@ -88,6 +88,8 @@ function macChannel(v) {
   const ch = parseInt(s.match(/\d+/)?.[0], 10) || null;
   return { channel: ch, band: bandOf(ch, s) };
 }
+/** Recent macOS hides names as "<redacted>" unless Location Services is allowed. */
+const macName = (v) => (!v || /^<.*>$/.test(v) ? '' : v);
 function macSignal(v) {
   const m = String(v || '').match(/(-\d+)\s*dBm/);
   return m ? parseInt(m[1], 10) : null;
@@ -105,7 +107,7 @@ async function mac() {
     const { channel, band } = macChannel(c.spairport_network_channel);
     const rssi = macSignal(c.spairport_signal_noise);
     link = {
-      ssid: c._name, bssid: c.spairport_network_bssid || '', adapter: i._name || 'Wi-Fi',
+      ssid: macName(c._name), bssid: c.spairport_network_bssid || '', adapter: i._name || 'Wi-Fi',
       rssi, signalPct: rssi != null ? dbmToPct(rssi) : null, rssiEstimated: false,
       channel, band, radio: c.spairport_network_phymode || null,
       rxRate: parseFloat(c.spairport_network_rate) || null, txRate: parseFloat(c.spairport_network_rate) || null,
@@ -115,7 +117,7 @@ async function mac() {
   const neighbors = (i.spairport_airport_other_local_wireless_networks || []).map((n) => {
     const { channel, band } = macChannel(n.spairport_network_channel);
     const rssi = macSignal(n.spairport_signal_noise);
-    return { ssid: n._name, channel, band, rssi, signalPct: rssi != null ? dbmToPct(rssi) : null };
+    return { ssid: macName(n._name), channel, band, rssi, signalPct: rssi != null ? dbmToPct(rssi) : null };
   });
   if (link) neighbors.push({ ssid: link.ssid, channel: link.channel, band: link.band, rssi: link.rssi, signalPct: link.signalPct, self: true });
   return { link, neighbors, available: true };

@@ -68,6 +68,7 @@ const HOGS = {
   mousocoreworker: 'update', tiworker: 'update', wuauclt: 'update', softwareupdated: 'update', 'apt-get': 'update', packagekitd: 'update',
   nordvpn: 'vpn', expressvpn: 'vpn', protonvpn: 'vpn', mullvad: 'vpn', openvpn: 'vpn', wireguard: 'vpn',
 };
+const MAC_DAEMONS = new Set(['bird', 'cloudd', 'backupd', 'softwareupdated']);
 const base = (n) => String(n).toLowerCase().replace(/\.exe$/, '').replace(/^.*[\\/]/, '');
 
 /**
@@ -122,7 +123,8 @@ async function netProcesses() {
   } catch { /* best effort */ }
   return [...by.values()]
     .map((p) => ({ ...p, kind: HOGS[p.name] || null }))
-    .filter((p) => p.conns > 0 || p.bytes > 0 || p.kind)
+    // macOS daemons such as cloudd are always running: only list them when they move data.
+    .filter((p) => p.conns > 0 || p.bytes > 0 || (p.kind && !MAC_DAEMONS.has(p.name)))
     .sort((a, b) => (b.bytes - a.bytes) || (b.conns - a.conns))
     .slice(0, 12);
 }

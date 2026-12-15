@@ -44,7 +44,7 @@ function diagnose(R) {
     }
 
     if (link.band === '2.4') {
-      const five = (w.neighbors || []).find((n) => n.band === '5' && n.ssid && (n.ssid === link.ssid || n.ssid.toLowerCase().includes(String(link.ssid).toLowerCase().slice(0, 6))));
+      const five = (w.neighbors || []).find((n) => n.band === '5' && n.ssid && link.ssid && (n.ssid === link.ssid || n.ssid.toLowerCase().includes(String(link.ssid).toLowerCase().slice(0, 6))));
       add('band24', 'warn', { ssid5: five?.ssid || '' });
     }
 

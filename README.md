@@ -12,6 +12,16 @@ It also has a simple **PC benchmark** (processor single and multi-core, memory a
 
 Windows · macOS · Linux · English and Portuguese.
 
+## Screenshots
+
+**macOS** (running natively on an Apple Silicon MacBook)
+
+| Network | Computer |
+|---|---|
+| <img src="docs/mac-network.png" alt="Pulse Test network diagnosis on macOS"> | <img src="docs/mac-computer.png" alt="Pulse Test computer benchmark on macOS"> |
+
+**Windows** was tested in a virtual machine.
+
 ## What the network test checks
 
 | Step | What it measures | What it can tell you |
@@ -43,7 +53,7 @@ Grab the latest build from [Releases](../../releases):
 - **macOS**: `.dmg` (Apple Silicon and Intel)
 - **Linux**: `.AppImage` or `.deb`
 
-The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper will warn the first time. On Windows click *More info › Run anyway*; on macOS right-click the app › *Open*.
+The builds are not code-signed yet, so Windows SmartScreen and macOS Gatekeeper will warn the first time. On Windows click *More info › Run anyway*; on macOS try to open the app once, then go to *System Settings › Privacy & Security › Open Anyway*.
 
 ## Notes per platform
 
