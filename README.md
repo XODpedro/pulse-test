@@ -10,7 +10,7 @@ Most speed tests tell you a number. Pulse Test tells you **what is causing the l
 
 It also has a simple **PC benchmark** (processor single and multi-core, memory and disk) with one score you can compare.
 
-Windows · macOS · Linux · English and Portuguese.
+Windows · macOS · Linux.
 
 ## Screenshots
 
@@ -98,7 +98,7 @@ src/
 test/              parser tests with real netsh output
 ```
 
-Adding a language: copy a block in `src/ui/i18n.js`. Adding a diagnosis: add a rule in `src/net/diagnose.js` and its text in `i18n.js`.
+All UI text lives in `src/ui/i18n.js`. Adding a diagnosis: add a rule in `src/net/diagnose.js` and its text in `i18n.js`.
 
 ## About the benchmark score
 

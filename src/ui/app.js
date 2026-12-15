@@ -8,7 +8,7 @@
   /* ---------- formatting ---------- */
   const fmtMs = (v) => (v == null ? '—' : v < 10 ? v.toFixed(1) : String(Math.round(v)));
   const fmtMb = (v) => (v == null ? '—' : v >= 100 ? String(Math.round(v)) : v.toFixed(1));
-  const fmtInt = (v) => (v == null ? '—' : Math.round(v).toLocaleString(lang === 'pt' ? 'pt-PT' : 'en-US'));
+  const fmtInt = (v) => (v == null ? '—' : Math.round(v).toLocaleString('en-US'));
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const tpl = (s, p = {}) => String(s || '').replace(/\{(\w+)\}/g, (_, k) => (p[k] ?? ''));
 
@@ -22,8 +22,6 @@
   function setLang(l) {
     lang = I18N[l] ? l : 'en'; T = I18N[lang];
     document.documentElement.lang = lang;
-    try { localStorage.setItem('pulse.lang', lang); } catch {}
-    $('#lang').textContent = lang === 'pt' ? 'EN' : 'PT';
     document.querySelectorAll('[data-i]').forEach((el) => { el.textContent = T[el.dataset.i] ?? ''; });
     if (sysInfo) renderInfo('#info', sysInfo);
     if (netResult) renderNet(netResult);
@@ -147,7 +145,7 @@
   function netReport(r) {
     const L = r.wifi?.link, sp = r.speed || {};
     const lines = [
-      `Pulse Test — ${lang === 'pt' ? 'relatório de rede' : 'network report'} — ${new Date(r.finishedAt).toLocaleString()}`,
+      `Pulse Test — network report — ${new Date(r.finishedAt).toLocaleString()}`,
       '',
       `${T.diagnosis}: ${findingText(r.findings[0]).verdict || findingText(r.findings[0]).title}`,
       '',
@@ -215,7 +213,7 @@
   function pcReport(r) {
     const i = r.info;
     return [
-      `Pulse Test — ${lang === 'pt' ? 'benchmark do PC' : 'computer benchmark'} — ${new Date(r.finishedAt).toLocaleString()}`,
+      `Pulse Test — computer benchmark — ${new Date(r.finishedAt).toLocaleString()}`,
       '',
       `${T.info.cpu}: ${i.cpu} (${i.threads} threads)`, `${T.info.ram}: ${Math.round(i.ramGB)} GB`, `${T.info.gpu}: ${i.gpu || '—'}`, `${T.info.os}: ${i.os} ${i.arch}`,
       '',
@@ -237,16 +235,13 @@
   $('#pcAgain').onclick = runPc;
   $('#netCopy').onclick = async () => { if (netResult) { await api.copy(netReport(netResult)); toast(T.copied); } };
   $('#pcCopy').onclick = async () => { if (pcResult) { await api.copy(pcReport(pcResult)); toast(T.copied); } };
-  $('#lang').onclick = () => setLang(lang === 'pt' ? 'en' : 'pt');
 
   (async () => {
     const meta = await api.meta();
     platform = meta.platform;
     document.body.classList.add(platform === 'darwin' ? 'mac' : platform === 'win32' ? 'win' : 'linux');
     $('#ver').textContent = `v${meta.version}`;
-    let saved = null;
-    try { saved = localStorage.getItem('pulse.lang'); } catch {}
-    setLang(saved || 'en'); // English by default; PT is one click away
+    setLang('en');
     tab('net');
     sysInfo = await api.sysinfo();
     renderInfo('#info', sysInfo);
