@@ -60,7 +60,7 @@ npm install
 npm start
 ```
 
-Build installers for your current OS with `npm run dist` (or `dist:win`, `dist:mac`, `dist:linux`). Pushing a tag like `v0.1.0` builds all three on GitHub Actions and attaches them to a draft release.
+Build installers for your current OS with `npm run dist` (or `dist:win`, `dist:mac`, `dist:linux`). Publishing a GitHub release (for example `v0.1.0`) builds all three on GitHub Actions and attaches the installers to that release.
 
 ## Project layout
 
