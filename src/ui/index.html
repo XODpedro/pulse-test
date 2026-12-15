@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pulse Test</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h4l2.5-6 4 12 3-9 2 3H22"/></svg>Pulse Test</div>
+  <nav class="seg" role="tablist">
+    <button role="tab" data-tab="net" data-i="tabNet"></button>
+    <button role="tab" data-tab="pc" data-i="tabPc"></button>
+  </nav>
+  <button class="lang" id="lang" title="Language">PT</button>
+</header>
+
+<main>
+  <!-- NETWORK -->
+  <section id="net" class="view" data-state="idle">
+    <div class="idle center">
+      <button class="go" id="netGo"><span data-i="netGo"></span><small data-i="netGoSub"></small></button>
+      <p class="lead" data-i="netLead"></p>
+      <p class="muted" data-i="netHint"></p>
+    </div>
+    <div class="running center">
+      <h2 data-i="netRunning"></h2>
+      <ol class="steps" id="netSteps"></ol>
+      <div class="live" id="netLive"></div>
+    </div>
+    <div class="result">
+      <div class="verdict" id="verdict"></div>
+      <div class="metrics" id="metrics"></div>
+      <h3 data-i="found"></h3>
+      <ul class="findings" id="findings"></ul>
+      <div class="actions">
+        <button class="btn primary" id="netAgain" data-i="again"></button>
+        <button class="btn" id="netCopy" data-i="copy"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- COMPUTER -->
+  <section id="pc" class="view" data-state="idle">
+    <div class="idle center">
+      <dl class="sysinfo" id="info"></dl>
+      <button class="btn primary big" id="pcGo" data-i="pcGo"></button>
+      <p class="lead" data-i="pcLead"></p>
+      <p class="muted" data-i="pcHint"></p>
+    </div>
+    <div class="running center">
+      <h2 data-i="pcRunning"></h2>
+      <ol class="steps" id="pcSteps"></ol>
+    </div>
+    <div class="result">
+      <div class="score" id="score"></div>
+      <div class="bars" id="bars"></div>
+      <p class="muted small" data-i="scoreNote"></p>
+      <dl class="sysinfo compact" id="info2"></dl>
+      <div class="actions">
+        <button class="btn primary" id="pcAgain" data-i="again"></button>
+        <button class="btn" id="pcCopy" data-i="copy"></button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot"><span>Made by XODpedro</span><span id="ver"></span></footer>
+<div class="toast" id="toast"></div>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

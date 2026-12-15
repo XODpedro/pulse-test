@@ -1,0 +1,103 @@
+{
+  "name": "pulse-test",
+  "productName": "Pulse Test",
+  "version": "0.1.0",
+  "description": "Find out why your Wi-Fi lags, and benchmark your PC. Simple, private, open source.",
+  "main": "src/main.js",
+  "author": "XODpedro",
+  "license": "AGPL-3.0-only",
+  "homepage": "https://github.com/XODpedro/pulse-test",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/XODpedro/pulse-test.git"
+  },
+  "keywords": [
+    "wifi",
+    "network",
+    "diagnostics",
+    "lag",
+    "speed test",
+    "benchmark",
+    "electron"
+  ],
+  "scripts": {
+    "start": "electron .",
+    "test": "node test/parse.test.js",
+    "dist": "electron-builder --publish never",
+    "dist:win": "electron-builder --win portable nsis --x64 --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.xodpedro.pulsetest",
+    "productName": "Pulse Test",
+    "copyright": "Made by XODpedro",
+    "artifactName": "PulseTest-${version}-${os}-${arch}.${ext}",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "src/**/*",
+      "build/icon.png",
+      "package.json",
+      "!test"
+    ],
+    "asarUnpack": [
+      "src/bench/worker.js"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "signAndEditExecutable": false
+    },
+    "portable": {
+      "artifactName": "PulseTest-${version}-portable.exe",
+      "unpackDirName": "PulseTest"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "PulseTest-${version}-setup.exe"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "arm64",
+            "x64"
+          ]
+        }
+      ],
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Network",
+      "icon": "build/icon.png",
+      "maintainer": "XODpedro"
+    }
+  }
+}
