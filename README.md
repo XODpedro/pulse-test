@@ -20,11 +20,21 @@ Windows · macOS · Linux · English and Portuguese.
 |---|---|
 | <img src="docs/mac-network.png" alt="Pulse Test network diagnosis on macOS"> | <img src="docs/mac-computer.png" alt="Pulse Test computer benchmark on macOS"> |
 
-**Windows** (tested in a VirtualBox virtual machine, app in Portuguese)
+**Windows** (real Windows 11 laptop · i5-10300H)
 
 | Network | Computer |
 |---|---|
 | <img src="docs/windows-network.png" alt="Pulse Test network diagnosis on Windows"> | <img src="docs/windows-computer.png" alt="Pulse Test computer benchmark on Windows"> |
+
+<details>
+<summary>More screenshots</summary>
+<br>
+
+| Start | Testing | Before the benchmark |
+|---|---|---|
+| <img src="docs/windows-start.png" alt="Start screen"> | <img src="docs/windows-testing.png" alt="Network test running"> | <img src="docs/windows-info.png" alt="Computer info"> |
+
+</details>
 
 ## What the network test checks
 
