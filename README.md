@@ -20,7 +20,7 @@ Windows · macOS · Linux · English and Portuguese.
 |---|---|
 | <img src="docs/mac-network.png" alt="Pulse Test network diagnosis on macOS"> | <img src="docs/mac-computer.png" alt="Pulse Test computer benchmark on macOS"> |
 
-**Windows** was tested in a virtual machine.
+**Windows** was tested in a VirtualBox virtual machine.
 
 ## What the network test checks
 
