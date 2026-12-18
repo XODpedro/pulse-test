@@ -124,6 +124,14 @@ function analyse(hops, you) {
   // Delay beyond what the distance explains, measured between stops whose place is known.
   // Stops with no known place (private addresses inside the provider, failed lookups)
   // pass their time on to the next known stop instead of being blamed for it.
+  // A location is impossible if the router answered faster than light could get there
+  // and back (registered at a head office far away, for example). Don't use it.
+  for (const h of pts) {
+    if (h.geo && !h.geo.private && h.geo.lat != null && you && you.lat != null) {
+      const d = km(you, h.geo);
+      if (d != null && h.real != null && h.real < fibreMs(d) * 0.9) h.geo = { ...h.geo, lat: null, lon: null, misplaced: true };
+    }
+  }
   let prevReal = 0, last = { real: 0, geo: you };
   for (const h of pts) {
     h.added = Math.max(0, h.real - prevReal);
@@ -145,8 +153,11 @@ function analyse(hops, you) {
     h.zone = isPrivate(h.ip) ? 'home' : h.geo && h.geo.asn && h.geo.asn === ispAsn ? 'isp' : h.geo && h.geo.asn && h.geo.asn === destAsn ? 'dest' : 'transit';
   }
   // The single biggest step up that isn't explained by distance.
+  // Only blame a stretch when its extra delay is a real share of the total.
+  const total = dest && dest.real != null ? dest.real : 0;
+  const bar = Math.max(8, total * 0.12);
   let worst = null;
-  for (const h of pts) if (h.excess != null && h.excess >= 5 && (!worst || h.excess > worst.excess)) worst = h;
+  for (const h of pts) if (h.excess != null && h.excess >= bar && (!worst || h.excess > worst.excess)) worst = h;
   // One lost probe out of 12 is noise; more that persists to the end is real loss.
   const lossStart = pts.find((h) => h.realLoss >= 15);
   const totalKm = dest ? km(you, dest.geo) : null;

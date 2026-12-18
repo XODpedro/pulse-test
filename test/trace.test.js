@@ -72,3 +72,18 @@ console.log('trace OK');
   assert.strictEqual(a.worst, null, 'Madeira -> Frankfurt in 52 ms is just distance');
   console.log('madeira OK');
 }
+
+// A router "in Ottawa" that answers in 30 ms from Madeira can't be in Ottawa.
+{
+  const { analyse } = require('../src/net/trace');
+  const you = { lat: 32.65, lon: -16.91 };
+  const hops = [
+    { n: 1, ip: '85.0.0.1', ms: 20, loss: 0, geo: { lat: 38.72, lon: -9.14, asn: 1 } },
+    { n: 2, ip: '85.0.0.2', ms: 30, loss: 0, geo: { lat: 45.42, lon: -75.69, asn: 2 } },
+    { n: 3, ip: '85.0.0.3', ms: 120, loss: 0, geo: { lat: 38.9, lon: -77.03, asn: 3 }, destination: true },
+  ];
+  analyse(hops, you);
+  assert.strictEqual(hops[1].geo.misplaced, true);
+  assert.strictEqual(hops[0].geo.misplaced, undefined);
+  console.log('misplaced OK');
+}

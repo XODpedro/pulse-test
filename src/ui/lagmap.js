@@ -36,8 +36,8 @@
     verdictLbl: 'Diagnosis',
     v: {
       home: { h: 'The lag starts at home', p: 'Your router or Wi-Fi adds {exc} ms before the data even leaves the house. Run the Network test to see why.' },
-      isp: { h: 'Your provider adds the lag', p: '{org} adds {add} ms around {where}, about {exc} ms more than the distance explains.' },
-      transit: { h: 'The lag starts between networks', p: '{org} adds {add} ms around {where}, {exc} ms more than the distance explains. Your provider hands your traffic over there.' },
+      isp: { h: 'Your provider adds the lag', p: '{org} adds {add} ms around {where}{more}.' },
+      transit: { h: 'The lag starts between networks', p: '{org} adds {add} ms around {where}{more}. Your provider hands your traffic over there.' },
       dest: { h: "The server's network is slow right now", p: '{org} adds {add} ms around {where}. Try again later or pick another region.' },
       loss: { h: 'Packets get lost on the way', p: 'From stop {n} ({where}, {zone}) onward, {loss}% of packets never arrive. That feels like rubber-banding and freezes in games.' },
       clean: { h: 'The route is as fast as it can be', p: 'No stop adds more delay than its distance explains. {km} km to the server needs at least {phys} ms; you get {got} ms.' },
@@ -117,18 +117,18 @@
   }
 
   /* ---------- result ---------- */
-  const where = (h) => (h.inner ? L.innerHop : h.geo && h.geo.private ? L.privateHop : h.geo ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') : L.unknown);
+  const where = (h) => (h.inner ? L.innerHop : h.geo && h.geo.misplaced ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') + ' (registered)' : h.geo && h.geo.private ? L.privateHop : h.geo ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') : L.unknown);
   const level = (h) => (h.realLoss >= 15 ? 'bad' : h.icmpOnly ? 'info' : h.excess == null ? 'ok' : h.excess >= 20 ? 'bad' : h.excess >= 5 ? 'warn' : 'ok');
 
   function verdict(r) {
     const d = r.dest, got = d && d.ms;
-    const P = (h) => ({ add: ms(h.added), exc: ms(h.excess ?? h.added), org: (h.geo && h.geo.org) || 'A network', where: where(h), n: h.n, zone: L.zone[h.zone], loss: Math.round(h.realLoss) });
+    const P = (h) => ({ more: h.excess != null && h.added - h.excess > 1.5 ? `, ${ms(h.excess)} ms more than the distance explains` : '', add: ms(h.excess != null && h.added - h.excess <= 1.5 ? h.excess : h.added), exc: ms(h.excess ?? h.added), org: (h.geo && h.geo.org) || 'A network', where: where(h), n: h.n, zone: L.zone[h.zone], loss: Math.round(h.realLoss) });
     if (!d || d.ms == null) {
       const last = [...r.hops].reverse().find((h) => h.ms != null) || {};
       return ['warn', L.v.noReply.h, tpl(L.v.noReply.p, { n: last.n ?? '?', where: last.n ? where(last) : '?' })];
     }
     if (r.lossStart) return ['bad', L.v.loss.h, tpl(L.v.loss.p, P(r.lossStart))];
-    if (r.worst && r.worst.excess >= 5) {
+    if (r.worst) {
       const w = r.worst, k = L.v[w.zone] || L.v.transit;
       return [w.excess >= 20 ? 'bad' : 'warn', k.h, tpl(k.p, P(w))];
     }
