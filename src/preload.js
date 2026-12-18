@@ -12,6 +12,8 @@ contextBridge.exposeInMainWorld('pulse', {
   sysinfo: () => ipcRenderer.invoke('sys:info'),
   runNet: () => ipcRenderer.invoke('net:run'),
   runBench: () => ipcRenderer.invoke('bench:run'),
+  runTrace: (target) => ipcRenderer.invoke('trace:run', target),
+  onTrace: listen('trace:progress'),
   onNet: listen('net:progress'),
   onBench: listen('bench:progress'),
   copy: (text) => ipcRenderer.invoke('clip:write', text),

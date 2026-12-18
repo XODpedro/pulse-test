@@ -3,6 +3,7 @@ const { app, BrowserWindow, ipcMain, clipboard, shell } = require('electron');
 const path = require('path');
 const { runNetworkTest } = require('./net');
 const { runBenchmark, systemInfo } = require('./bench');
+const { lagMap } = require('./net/trace');
 
 const BG = '#0d0e0e';
 let win = null;
@@ -51,6 +52,7 @@ ipcMain.handle('app:meta', () => ({ locale: app.getLocale(), platform: process.p
 ipcMain.handle('sys:info', () => systemInfo());
 ipcMain.handle('net:run', (e) => exclusive(() => runNetworkTest((p) => !e.sender.isDestroyed() && e.sender.send('net:progress', p))));
 ipcMain.handle('bench:run', (e) => exclusive(() => runBenchmark((p) => !e.sender.isDestroyed() && e.sender.send('bench:progress', p))));
+ipcMain.handle('trace:run', (e, target) => exclusive(() => lagMap(target, (p) => !e.sender.isDestroyed() && e.sender.send('trace:progress', p))));
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 ipcMain.handle('open:url', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 

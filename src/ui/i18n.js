@@ -1,7 +1,12 @@
 /* UI strings (English). Placeholders: {name}. */
 window.I18N = {
   en: {
-    tabNet: 'Network', tabPc: 'Computer',
+    tabNet: 'Network', tabPc: 'Computer', tabMap: 'Lag Map',
+    mapTitle: 'Where does the lag start?', mapLead: 'Follow the route to a game server, router by router, and see on the map where the delay builds up.',
+    mapPick: 'Trace the route to', mapCustom: 'Or type a server, e.g. eu.example.com or 1.2.3.4', mapGo: 'Trace',
+    mapNote: 'Takes about 30 seconds. Router locations come from ipwho.is (only router addresses are sent) and are approximate.',
+    mapHops: 'Every stop on the way', mapOther: 'Another server',
+
     netGo: 'Test', netGoSub: 'network',
     netLead: 'Find out what is making your internet lag.',
     netHint: 'Takes about 40 seconds. Avoid using the internet meanwhile.',

@@ -13,6 +13,7 @@
   <nav class="seg" role="tablist">
     <button role="tab" data-tab="net" data-i="tabNet"></button>
     <button role="tab" data-tab="pc" data-i="tabPc"></button>
+    <button role="tab" data-tab="map" data-i="tabMap"></button>
   </nav>
 </header>
 
@@ -64,11 +65,46 @@
       </div>
     </div>
   </section>
+  <!-- LAG MAP -->
+  <section id="map" class="view" data-state="idle">
+    <div class="idle">
+      <h2 class="lm-title" data-i="mapTitle"></h2>
+      <p class="muted" data-i="mapLead"></p>
+      <h3 data-i="mapPick"></h3>
+      <div class="targets" id="targets"></div>
+      <form class="custom" id="customForm">
+        <input id="customIn" spellcheck="false" autocomplete="off" data-ph="mapCustom">
+        <button class="btn primary" data-i="mapGo"></button>
+      </form>
+      <p class="muted small lm-note" data-i="mapNote"></p>
+    </div>
+    <div class="running">
+      <h2 id="lmRunTitle"></h2>
+      <ol class="steps" id="lmSteps"></ol>
+      <ol class="hoplive" id="hopLive"></ol>
+    </div>
+    <div class="result">
+      <div class="verdict" id="lmVerdict"></div>
+      <div class="mapbox"><canvas id="mapCanvas"></canvas><div class="maplegend" id="mapLegend"></div></div>
+      <div class="metrics" id="lmMetrics"></div>
+      <h3 data-i="mapHops"></h3>
+      <div class="hops" id="hops"></div>
+      <p class="muted small lm-note" id="lmSource"></p>
+      <div class="actions">
+        <button class="btn primary" id="lmAgain" data-i="again"></button>
+        <button class="btn" id="lmOther" data-i="mapOther"></button>
+        <button class="btn" id="lmCopy" data-i="copy"></button>
+      </div>
+    </div>
+  </section>
 </main>
 
 <footer class="foot"><span>Made by XODpedro</span><span id="ver"></span></footer>
 <div class="toast" id="toast"></div>
+<script src="vendor/geo.min.js"></script>
+<script src="vendor/world-50m.js"></script>
 <script src="i18n.js"></script>
 <script src="app.js"></script>
+<script src="lagmap.js"></script>
 </body>
 </html>
