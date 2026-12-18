@@ -1,7 +1,7 @@
 {
   "name": "pulse-test",
   "productName": "Pulse Test",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "Find out why your Wi-Fi lags, and benchmark your PC. Simple, private, open source.",
   "main": "src/main.js",
   "author": "XODpedro",

@@ -2,17 +2,36 @@
 
 <h1 align="center">Pulse Test</h1>
 
-<p align="center">Find out <b>why</b> your Wi-Fi lags, and benchmark your PC.<br>One button. Plain-language answers. No account, no tracking.</p>
+<p align="center">Find out <b>why</b> your Wi-Fi lags, see <b>where</b> the lag starts on a map, and benchmark your PC.<br>One button. Plain-language answers. No account, no tracking.</p>
 
 ---
 
 Most speed tests tell you a number. Pulse Test tells you **what is causing the lag** and **how to fix it**: a weak signal, a crowded channel, the 2.4 GHz band, a flaky link to the router, your provider, bufferbloat, slow DNS, or an app on your PC quietly eating bandwidth.
+
+**Lag Map** follows the route to a game server router by router and draws it on a world map: which stretch adds the delay, whether it's your home, your provider, the hand-over between networks or the game's own network, and how much is simply distance.
 
 It also has a simple **PC benchmark** (processor single and multi-core, memory and disk) with one score you can compare.
 
 Windows · macOS · Linux.
 
 ## Screenshots
+
+### Lag Map (new)
+
+<table>
+<tr>
+<td width="50%"><img src="docs/lagmap-us.png" alt="Lag Map: route from Madeira to Virginia on a world map"></td>
+<td width="50%"><img src="docs/lagmap-hops.png" alt="Lag Map: every router on the way, with its network and added delay"></td>
+</tr>
+<tr>
+<td align="center"><sub>Madeira → Lisbon → London → New York → Virginia: 124 ms for 5,400 km is just distance</sub></td>
+<td align="center"><sub>Every stop: where it is, who runs it, and how much delay it adds</sub></td>
+</tr>
+</table>
+
+<sub>Real traces on Windows 11.</sub>
+
+### Network test and benchmark
 
 **macOS** (running natively on an Apple Silicon MacBook)
 
@@ -49,6 +68,20 @@ Windows · macOS · Linux.
 
 Then it ranks the findings and shows the most likely cause first.
 
+## How Lag Map works
+
+1. **Route.** Runs the system `tracert` / `traceroute` (no admin rights) to the server you pick: a game region (Frankfurt, Paris, Ireland, London, Virginia, São Paulo), Cloudflare, Google, or any server you type.
+2. **Measure.** Pings every router on the way 12 times, all at once. For the server itself it also tries real TCP connections, because many servers ignore pings.
+3. **Place.** Looks up where each router is and which network runs it (ipwho.is, with fallbacks).
+4. **Judge.** Compares each stretch with what the distance needs: light in fibre covers about 100 km per millisecond there and back, and real cables are never straight. Only delay **beyond** that counts as lag.
+
+Some honest details, because routers are tricky:
+
+- A router that is slow to **answer pings** but doesn't slow the traffic after it is shown as *only slow to answer pings*, not blamed.
+- Packet loss only counts if it continues to the end of the route, and a single lost probe is ignored.
+- Private addresses after your provider's first router are **inside your provider's network**, not your home.
+- Router locations come from registries and are sometimes a head office far away. If a router answered faster than light could reach that place, its location is marked *(registered)* and left off the map.
+
 ## Privacy
 
 Everything runs on your computer. Pulse Test has no servers, no accounts and no analytics. The only outside connections are the ones the test needs:
@@ -56,6 +89,7 @@ Everything runs on your computer. Pulse Test has no servers, no accounts and no 
 - `speed.cloudflare.com` for the download/upload test
 - TCP handshakes to `1.1.1.1` and `8.8.8.8` for latency
 - DNS lookups of a few well-known domains
+- Lag Map only: traceroute and pings to the server you pick and the routers on the way, and a lookup of those router addresses (and your public address, for the "You" point) at `ipwho.is` (fallbacks: `ipapi.co`, `freeipapi.com`)
 
 No admin rights are needed.
 
@@ -93,9 +127,11 @@ src/
   main.js          Electron window + IPC
   preload.js       the small API the UI can call
   net/             network test (wifi.js, system.js, speed.js, diagnose.js)
+                   Lag Map (trace.js: route, pings, analysis · geo.js: router locations)
   bench/           benchmark (index.js + worker.js)
-  ui/              HTML/CSS/JS, strings in i18n.js
-test/              parser tests with real netsh output
+  ui/              HTML/CSS/JS, strings in i18n.js, the map in lagmap.js
+  ui/vendor/       d3-geo + topojson-client, Natural Earth 1:50m countries (public domain)
+test/              parser tests with real netsh and tracert output, route analysis tests
 ```
 
 All UI text lives in `src/ui/i18n.js`. Adding a diagnosis: add a rule in `src/net/diagnose.js` and its text in `i18n.js`.
