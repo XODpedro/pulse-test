@@ -121,13 +121,19 @@ function analyse(hops, you) {
     lowLoss = Math.min(lowLoss, pts[i].loss ?? 0); pts[i].realLoss = lowLoss;
     pts[i].icmpOnly = pts[i].ms - low > 15; // slow to answer pings, traffic itself is fine
   }
-  let prev = { real: 0, geo: you, zone: 'home' };
+  // Delay beyond what the distance explains, measured between stops whose place is known.
+  // Stops with no known place (private addresses inside the provider, failed lookups)
+  // pass their time on to the next known stop instead of being blamed for it.
+  let prevReal = 0, last = { real: 0, geo: you };
   for (const h of pts) {
-    h.added = Math.max(0, h.real - prev.real);
-    h.km = h.geo && !h.geo.private ? km(prev.geo, h.geo) : 0;
+    h.added = Math.max(0, h.real - prevReal);
+    prevReal = h.real;
+    const placed = h.geo && h.geo.lat != null;
+    if (!placed) { h.km = null; h.expected = null; h.excess = null; continue; }
+    h.km = km(last.geo, h.geo) ?? 0;
     h.expected = normalMs(h.km);
-    h.excess = h.expected == null ? null : Math.max(0, h.added - h.expected);
-    prev = h;
+    h.excess = Math.max(0, (h.real - last.real) - h.expected);
+    last = h;
   }
   const dest = pts[pts.length - 1] || null;
   // Who owns each hop.
@@ -135,12 +141,12 @@ function analyse(hops, you) {
   const ispAsn = firstPublic && firstPublic.geo ? firstPublic.geo.asn : null;
   const destAsn = dest && dest.geo ? dest.geo.asn : null;
   for (const h of pts) {
+    if (h.inner) { h.zone = 'isp'; continue; }
     h.zone = isPrivate(h.ip) ? 'home' : h.geo && h.geo.asn && h.geo.asn === ispAsn ? 'isp' : h.geo && h.geo.asn && h.geo.asn === destAsn ? 'dest' : 'transit';
   }
   // The single biggest step up that isn't explained by distance.
-  const score = (h) => (h.excess ?? h.added);
   let worst = null;
-  for (const h of pts) if (score(h) >= 5 && (!worst || score(h) > score(worst))) worst = h;
+  for (const h of pts) if (h.excess != null && h.excess >= 5 && (!worst || h.excess > worst.excess)) worst = h;
   const lossStart = pts.find((h) => h.realLoss >= 2);
   const totalKm = dest ? km(you, dest.geo) : null;
   return { dest, worst, lossStart, totalKm, physicsMs: fibreMs(totalKm), ispName: firstPublic && firstPublic.geo ? firstPublic.geo.org : null };
@@ -210,8 +216,11 @@ async function lagMap(target, progress = () => {}) {
     Promise.all(hops.map((h) => (h.ip && !isPrivate(h.ip) ? locate(h.ip).catch(() => null) : null))),
     Promise.all(hops.map((h) => (h.ip ? Promise.race([dns.promises.reverse(h.ip).then((n) => n[0]).catch(() => null), new Promise((r) => setTimeout(() => r(null), 2000))]) : null))),
   ]);
+  let seenPublic = false;
   hops.forEach((h, i) => {
     h.name = names[i] || null;
+    if (h.ip && !isPrivate(h.ip)) seenPublic = true;
+    if (h.ip && isPrivate(h.ip) && seenPublic) { h.inner = true; h.geo = null; return; } // provider's own private network
     h.geo = h.ip && isPrivate(h.ip) ? { ...(you || {}), private: true } : geos[i];
   });
   const a = analyse(hops, you);

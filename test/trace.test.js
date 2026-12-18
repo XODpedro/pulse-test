@@ -51,3 +51,24 @@ assert.strictEqual(a.worst.n, 5, 'the Lisbon -> Frankfurt stretch is the slow on
 assert.strictEqual(hops[1].zone, 'isp'); assert.strictEqual(hops[4].zone, 'dest'); assert.strictEqual(hops[0].zone, 'home');
 assert.ok(a.physicsMs > 25 && a.physicsMs < 40, a.physicsMs);
 console.log('trace OK');
+
+// Real route from Madeira: private addresses inside the provider must not count as "home",
+// and the submarine cable to the mainland is distance, not lag.
+{
+  const { analyse } = require('../src/net/trace');
+  const you = { lat: 32.65, lon: -16.91 };
+  const G = (lat, lon, asn) => ({ lat, lon, asn });
+  const hops = [
+    { n: 1, ip: '192.168.1.1', ms: 0.5, loss: 0, geo: { ...you, private: true } },
+    { n: 2, ip: '83.223.168.1', ms: 3, loss: 0, geo: G(32.65, -16.91, 2860) },
+    { n: 4, ip: '213.190.192.105', ms: 4, loss: 0, geo: G(32.65, -16.91, 2860) },
+    { n: 5, ip: '10.255.191.194', ms: 5, loss: 0, inner: true, geo: null },
+    { n: 6, ip: '10.255.48.74', ms: 18, loss: 0, inner: true, geo: null },
+    { n: 15, ip: '35.71.105.125', ms: 52, loss: 0, geo: G(50.11, 8.68, 16509), destination: true },
+  ];
+  const a = analyse(hops, you);
+  assert.strictEqual(hops[4].zone, 'isp', 'private hop after public ones belongs to the provider');
+  assert.strictEqual(hops[4].excess, null, 'unplaced hops are not blamed');
+  assert.strictEqual(a.worst, null, 'Madeira -> Frankfurt in 52 ms is just distance');
+  console.log('madeira OK');
+}

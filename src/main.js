@@ -9,6 +9,15 @@ const BG = '#0d0e0e';
 let win = null;
 let busy = false;
 
+// One copy at a time: opening Pulse Test again brings the open window back.
+const firstCopy = app.requestSingleInstanceLock();
+if (!firstCopy) app.quit();
+app.on('second-instance', () => {
+  if (!win || win.isDestroyed()) { createWindow(); return; }
+  if (win.isMinimized()) win.restore();
+  win.show(); win.focus();
+});
+
 function createWindow() {
   const mac = process.platform === 'darwin';
   win = new BrowserWindow({
@@ -33,6 +42,9 @@ function createWindow() {
   win.setMenuBarVisibility(false);
   win.loadFile(path.join(__dirname, 'ui', 'index.html'));
   win.once('ready-to-show', () => win.show());
+  // On some Windows setups ready-to-show never fires; never leave an invisible window running.
+  setTimeout(() => { if (win && !win.isDestroyed() && !win.isVisible()) win.show(); }, 3000);
+  win.on('closed', () => { win = null; });
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https:\/\//.test(url)) shell.openExternal(url);
     return { action: 'deny' };
@@ -56,6 +68,7 @@ ipcMain.handle('trace:run', (e, target) => exclusive(() => lagMap(target, (p) =>
 ipcMain.handle('clip:write', (_e, text) => { clipboard.writeText(String(text).slice(0, 20000)); return true; });
 ipcMain.handle('open:url', (_e, url) => { if (/^https:\/\//.test(url)) shell.openExternal(url); });
 
-app.whenReady().then(createWindow);
-app.on('window-all-closed', () => app.quit());
+app.whenReady().then(() => { if (firstCopy) createWindow(); });
+// Closing the window ends Pulse Test completely.
+app.on('window-all-closed', () => { app.quit(); setTimeout(() => app.exit(0), 1500).unref(); });
 app.on('activate', () => { if (!BrowserWindow.getAllWindows().length) createWindow(); });

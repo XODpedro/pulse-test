@@ -35,7 +35,7 @@
     zone: { home: 'your home', isp: 'your provider', transit: 'between networks', dest: "the server's network" },
     verdictLbl: 'Diagnosis',
     v: {
-      home: { h: 'The lag starts at home', p: 'Your router or Wi-Fi adds {add} ms before the data even leaves the house. Run the Network test to see why.' },
+      home: { h: 'The lag starts at home', p: 'Your router or Wi-Fi adds {exc} ms before the data even leaves the house. Run the Network test to see why.' },
       isp: { h: 'Your provider adds the lag', p: '{org} adds {add} ms around {where}, about {exc} ms more than the distance explains.' },
       transit: { h: 'The lag starts between networks', p: '{org} adds {add} ms around {where}, {exc} ms more than the distance explains. Your provider hands your traffic over there.' },
       dest: { h: "The server's network is slow right now", p: '{org} adds {add} ms around {where}. Try again later or pick another region.' },
@@ -47,7 +47,7 @@
     m: { total: 'Server latency', dist: 'Distance', phys: 'Physical minimum', loss: 'Packet loss' },
     hopCols: ['#', 'Where', 'Network', 'Latency', 'Added'],
     icmpOnly: 'only slow to answer pings',
-    youName: 'You', unknown: 'Unknown location', privateHop: 'Your router / local network',
+    youName: 'You', unknown: 'Unknown location', privateHop: 'Your router / local network', innerHop: 'Inside your provider’s network',
     legend: { ok: 'Normal for the distance', warn: '+5–20 ms extra', bad: '+20 ms or loss' },
     source: 'Locations: {src}. Router locations are approximate: some are registered at their owner’s head office.',
     report: 'Pulse Test — Lag Map — {when}',
@@ -117,8 +117,8 @@
   }
 
   /* ---------- result ---------- */
-  const where = (h) => (h.geo && h.geo.private ? L.privateHop : h.geo ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') : L.unknown);
-  const level = (h) => (h.realLoss >= 2 ? 'bad' : h.icmpOnly ? 'info' : (h.excess ?? h.added) >= 20 ? 'bad' : (h.excess ?? h.added) >= 5 ? 'warn' : 'ok');
+  const where = (h) => (h.inner ? L.innerHop : h.geo && h.geo.private ? L.privateHop : h.geo ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') : L.unknown);
+  const level = (h) => (h.realLoss >= 2 ? 'bad' : h.icmpOnly ? 'info' : h.excess == null ? 'ok' : h.excess >= 20 ? 'bad' : h.excess >= 5 ? 'warn' : 'ok');
 
   function verdict(r) {
     const d = r.dest, got = d && d.ms;
@@ -128,9 +128,9 @@
       return ['warn', L.v.noReply.h, tpl(L.v.noReply.p, { n: last.n ?? '?', where: last.n ? where(last) : '?' })];
     }
     if (r.lossStart) return ['bad', L.v.loss.h, tpl(L.v.loss.p, P(r.lossStart))];
-    if (r.worst && (r.worst.excess ?? r.worst.added) >= 5) {
+    if (r.worst && r.worst.excess >= 5) {
       const w = r.worst, k = L.v[w.zone] || L.v.transit;
-      return [(w.excess ?? w.added) >= 20 ? 'bad' : 'warn', k.h, tpl(k.p, P(w))];
+      return [w.excess >= 20 ? 'bad' : 'warn', k.h, tpl(k.p, P(w))];
     }
     const p = { km: Math.round(r.totalKm || 0).toLocaleString('en-US'), phys: ms(r.physicsMs), got: ms(got) };
     if (r.physicsMs != null && r.physicsMs >= 25 && r.physicsMs >= got * 0.45) return ['ok', L.v.far.h, tpl(L.v.far.p, p)];
