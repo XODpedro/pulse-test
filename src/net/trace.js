@@ -147,7 +147,8 @@ function analyse(hops, you) {
   // The single biggest step up that isn't explained by distance.
   let worst = null;
   for (const h of pts) if (h.excess != null && h.excess >= 5 && (!worst || h.excess > worst.excess)) worst = h;
-  const lossStart = pts.find((h) => h.realLoss >= 2);
+  // One lost probe out of 12 is noise; more that persists to the end is real loss.
+  const lossStart = pts.find((h) => h.realLoss >= 15);
   const totalKm = dest ? km(you, dest.geo) : null;
   return { dest, worst, lossStart, totalKm, physicsMs: fibreMs(totalKm), ispName: firstPublic && firstPublic.geo ? firstPublic.geo.org : null };
 }
@@ -195,14 +196,18 @@ async function lagMap(target, progress = () => {}) {
   else hops.find((h) => h.ip === ip).destination = true;
 
   progress({ stage: 'measure', count: hops.filter((h) => h.ip).length });
-  const COUNT = 10;
+  const COUNT = 12;
   await Promise.all(hops.filter((h) => h.ip).map(async (h) => {
     let s = await pingSeries(h.ip, COUNT);
-    // Many servers ignore pings: measure the destination with TCP instead.
-    if (h.destination && s.every((v) => v == null)) {
+    // Servers often drop some pings on purpose. For the destination, also try real
+    // connections (TCP) and keep whichever shows the connection at its best.
+    if (h.destination) {
       for (const port of [443, 80]) {
         const t = []; for (let i = 0; i < COUNT; i++) t.push(await tcpPing(h.ip, port, 1500));
-        if (t.some((v) => v != null)) { s = t; h.method = 'tcp:' + port; break; }
+        if (!t.some((v) => v != null)) continue;
+        const x = stats(s), y = stats(t);
+        if (x.median == null || y.loss < x.loss) { s = t; h.method = 'tcp:' + port; }
+        break;
       }
     }
     const st = stats(s);

@@ -118,7 +118,7 @@
 
   /* ---------- result ---------- */
   const where = (h) => (h.inner ? L.innerHop : h.geo && h.geo.private ? L.privateHop : h.geo ? [h.geo.city, h.geo.cc].filter(Boolean).join(', ') : L.unknown);
-  const level = (h) => (h.realLoss >= 2 ? 'bad' : h.icmpOnly ? 'info' : h.excess == null ? 'ok' : h.excess >= 20 ? 'bad' : h.excess >= 5 ? 'warn' : 'ok');
+  const level = (h) => (h.realLoss >= 15 ? 'bad' : h.icmpOnly ? 'info' : h.excess == null ? 'ok' : h.excess >= 20 ? 'bad' : h.excess >= 5 ? 'warn' : 'ok');
 
   function verdict(r) {
     const d = r.dest, got = d && d.ms;
@@ -142,7 +142,7 @@
     $('#lmVerdict').className = `verdict ${cls}`;
     $('#lmVerdict').innerHTML = `<div class="lbl">${esc(L.verdictLbl)} · ${esc(r.target.name)}</div><div class="h">${esc(h)}</div><p>${esc(p)}</p>`;
     const d = r.dest || {};
-    const lossLv = (d.loss ?? 0) >= 2 ? 'bad' : (d.loss ?? 0) > 0 ? 'warn' : 'ok';
+    const lossLv = (d.loss ?? 0) >= 15 ? 'bad' : (d.loss ?? 0) > 0 ? 'warn' : 'ok';
     $('#lmMetrics').innerHTML = [
       [L.m.total, ms(d.ms), 'ms', d.ms == null ? 'bad' : d.ms > 120 ? 'warn' : 'ok'],
       [L.m.dist, kmFmt(r.totalKm), 'km', 'info'],
@@ -152,7 +152,7 @@
     $('#hops').innerHTML = `<div class="hrow head">${L.hopCols.map((c) => `<span>${esc(c)}</span>`).join('')}</div>` + r.hops.map((x) => {
       const lv = x.ip ? level(x) : 'none';
       const added = x.ip && x.added != null ? `+${ms(x.added)}` : '';
-      const note = x.icmpOnly ? `<em>${esc(L.icmpOnly)}</em>` : x.realLoss >= 2 ? `<em class="bad">${Math.round(x.realLoss)}% loss</em>` : '';
+      const note = x.icmpOnly ? `<em>${esc(L.icmpOnly)}</em>` : x.realLoss >= 15 ? `<em class="bad">${Math.round(x.realLoss)}% loss</em>` : '';
       return `<div class="hrow ${lv}"><span class="n">${x.n}</span><span class="w"><b>${esc(x.ip ? where(x) : '* * *')}</b><small>${esc(x.name || x.ip || '')}</small></span><span class="o">${esc(x.geo && !x.geo.private ? (x.geo.org || '') : '')}</span><span class="ms">${x.ip ? ms(x.ms) + ' ms' : '—'}${note}</span><span class="ad"><i class="dot"></i>${esc(added)}</span></div>`;
     }).join('');
     const src = [...new Set(r.hops.map((x) => x.geo && x.geo.source).filter(Boolean))];
